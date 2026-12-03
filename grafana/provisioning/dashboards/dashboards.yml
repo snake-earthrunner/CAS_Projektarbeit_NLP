@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: "30Sekunden"
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards   # Ordner im Container, siehe docker-compose.yml

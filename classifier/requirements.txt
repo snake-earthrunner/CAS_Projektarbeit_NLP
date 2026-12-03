@@ -1,0 +1,6 @@
+# Getestet mit Python 3.13 auf macOS (arm64).
+fastapi==0.165.0
+uvicorn==0.55.0
+transformers==5.24.1
+torch==2.15.0
+prometheus-client==0.26.0

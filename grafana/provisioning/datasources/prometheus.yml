@@ -1,0 +1,9 @@
+# Sagt Grafana beim Start, wo Prometheus läuft. So muss die Verbindung nicht von Hand eingerichtet werden.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus                  # feste Kennung, damit das Dashboard die Verbindung sicher findet
+    type: prometheus
+    access: proxy                    # Grafana fragt Prometheus selbst ab, nicht der Browser
+    url: http://prometheus:9090      # Dienstname aus docker-compose.yml, gilt nur innerhalb von Compose
+    isDefault: true

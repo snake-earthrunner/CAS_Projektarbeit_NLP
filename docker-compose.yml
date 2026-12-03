@@ -1,0 +1,37 @@
+name: projektarbeit_nlp
+
+# Startet die drei Dienste mit: docker compose up --build
+services:
+
+  classifier-service:
+    build: ./classifier          # baut das Image aus classifier/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"              # Host-Port 8080 -> Port 8080 im Container
+    volumes:
+      - modell-cache:/models     # Speicherort des Modells, bleibt beim Neustart erhalten
+
+  prometheus:
+    image: prom/prometheus:v3.16.0   # Versionen festgelegt, damit überall dasselbe läuft
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver     # nimmt Messwerte von k6 an
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro   # die Einstellungen, nur lesbar
+    depends_on:
+      - classifier-service
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro      # Verbindung zu Prometheus und Dashboard-Ort
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro      # Dashboard-Dateien
+    depends_on:
+      - prometheus
+
+volumes:
+  modell-cache:
